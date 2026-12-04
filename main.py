@@ -31,7 +31,8 @@ BONES=[Body_Part("pelvis",1,50,450),Body_Part("foot",2,20,100),Body_Part("leg",2
 ORGANS=[Body_Part("brain",1,500,50),Body_Part("liver",1,350,50),Body_Part("lung",2,400,70),Body_Part("kidney",2,300,50),
         Body_Part("heart",1,750,60),Body_Part("eye",2,200,30)]
 NO_WEAPON=Weapon("no weapon",0,0)
-WEAPONS=[Weapon("bat",4,400),Weapon("sniper",2,1000),Weapon("rocket launcher",6,1000),Weapon("nuke",100,100000)]
+WEAPONS=[Weapon("bat",4,400),Weapon("sniper",2,1000),Weapon("flamethrower",10,750),Weapon("rocket launcher",6,1000),
+         Weapon("nuke",100,100000)]
 
 
 def reset_state(state:State):
@@ -189,9 +190,9 @@ def index(state:State)->Page:
     return Page(state, [
         Header("Kick the Dummy"),
         state.name+" is "+state.condition+"\n",
-        TextBox("name",""),
+        TextBox("name","Type name in here"),
         Button("Set Name","set_name"),
-        SelectBox("weapon_choice",["bat","sniper","rocket launcher","nuke"]),
+        SelectBox("weapon_choice",["bat","sniper","flamethrower","rocket launcher","nuke"]),
         Button("Kick the Dummy","weapon_directory"),
         "\n",
         ])
@@ -226,12 +227,12 @@ def bat(state:State,num_weapons:str)->Page:
     """
     return Page(state, [
         Header("Score: "+str(state.score)),
-        "condition: "+state.condition,
-        "\n How many times do you want to fire? ",
+        state.name+"'s condition: "+state.condition,
+        "\n How many times do you want to swing? ",
         TextBox("num_weapons","0"),
         Button("Fire","fire"),
         "\n",
-        "hit dummy with "+num_weapons+" bats",
+        "hit dummy with "+num_weapons+" swings",
         "\n",
         Button("Back","back"),
         ])
@@ -251,12 +252,37 @@ def sniper(state:State,num_weapons:str)->Page:
     """
     return Page(state, [
         Header("Score: "+str(state.score)),
-        "condition: "+state.condition,
-        "\n How many times do you want to fire? ",
+        state.name+"'s condition: "+state.condition,
+        "\n How many times do you want to snipe? ",
         TextBox("num_weapons","0"),
         Button("Fire","fire"),
         "\n",
-        "hit dummy with "+num_weapons+" snipers",
+        "hit dummy with "+num_weapons+" bullets",
+        "\n",
+        Button("Back","back"),
+        ])
+
+@route
+def flamethrower(state:State,num_weapons:str)->Page:
+    """
+    Displays the flamethrower selection page and asks how many times
+    the player wants to use the selected weapon.
+
+    Args:
+        state (State): The current game state.
+        num_weapons (str): The number of uses entered by the player.
+
+    Returns:
+        Page: The weapon page.
+    """
+    return Page(state, [
+        Header("Score: "+str(state.score)),
+        state.name+"'s condition: "+state.condition,
+        "\n How much fire do you want to spray? ",
+        TextBox("num_weapons","0"),
+        Button("Fire","fire"),
+        "\n",
+        "hit dummy with "+num_weapons+" flames",
         "\n",
         Button("Back","back"),
         ])
@@ -276,12 +302,12 @@ def rocket_launcher(state:State,num_weapons:str)->Page:
     """
     return Page(state, [
         Header("Score: "+str(state.score)),
-        "condition: "+state.condition,
-        "\n How many times do you want to fire? ",
+        state.name+"'s condition: "+state.condition,
+        "\n How many rockets do you want to fire? ",
         TextBox("num_weapons","0"),
         Button("Fire","fire"),
         "\n",
-        "hit dummy with "+num_weapons+" rocket launchers",
+        "hit dummy with "+num_weapons+" rockets",
         "\n",
         Button("Back","back"),
         ])
@@ -301,8 +327,8 @@ def nuke(state:State,num_weapons:str)->Page:
     """
     return Page(state, [
         Header("Score: "+str(state.score)),
-        "condition: "+state.condition,
-        "\n How many times do you want to fire? ",
+        state.name+"'s condition: "+state.condition,
+        "\n How many nukes do you want to launch? ",
         TextBox("num_weapons","0"),
         Button("Fire","fire"),
         "\n",
@@ -334,6 +360,8 @@ def weapon_directory(state:State,weapon_choice:str,num_weapons="0")->Page:
         return bat(state,num_weapons)
     elif weapon_choice=="sniper":
         return sniper(state,num_weapons)
+    elif weapon_choice=="flamethrower":
+        return flamethrower(state,num_weapons)
     elif weapon_choice=="rocket launcher":
         return rocket_launcher(state,num_weapons)
     else:
@@ -436,11 +464,14 @@ def run_unit_tests():
     weapon_directory(test_state, "sniper")
     assert_equal(test_state.weapon, WEAPONS[1])
 
-    weapon_directory(test_state, "rocket launcher")
+    weapon_directory(test_state, "flamethrower")
     assert_equal(test_state.weapon, WEAPONS[2])
     
-    weapon_directory(test_state, "nuke")
+    weapon_directory(test_state, "rocket launcher")
     assert_equal(test_state.weapon, WEAPONS[3])
+    
+    weapon_directory(test_state, "nuke")
+    assert_equal(test_state.weapon, WEAPONS[4])
     
     test_state = State([Body_Part("pelvis",1,50,450),Body_Part("foot",2,20,100),Body_Part("leg",2,30,200),Body_Part("arm",2,30,200),
        Body_Part("rib",12,20,50),Body_Part("spine",1,100,300),Body_Part("hand",2,20,100),Body_Part("collarbone",1,70,450),
@@ -464,6 +495,13 @@ def run_unit_tests():
     assert_equal(test_page.state, test_state)
 
 run_unit_tests()
+
+set_site_information("Braeden Massett","kick the dummy for fun",
+                     """
+                     OpenAI. (2026). ChatGPT (Nov 16 version) [Large language model].
+                     https://chatgpt.com/g/g-6931d553131c81918582eda397a0b233-drafter-tutor/c/6afa966c-5648-83ea-b43a-9b2f10f840b8
+                     """
+                     ,"planned as a comp sci final project","no links",None)
 
 start_server(State([Body_Part("pelvis",1,50,450),Body_Part("foot",2,20,100),Body_Part("leg",2,30,200),Body_Part("arm",2,30,200),
        Body_Part("rib",12,20,50),Body_Part("spine",1,100,300),Body_Part("hand",2,20,100),Body_Part("collarbone",1,70,450),
